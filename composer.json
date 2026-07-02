@@ -1,0 +1,15 @@
+{
+    "name": "chris/hotel-app",
+    "autoload": {
+        "psr-4": {
+            "Chris\\HotelApp\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "christopher",
+            "email": "chrisumechukwu@gmail.com"
+        }
+    ],
+    "require": {}
+}
