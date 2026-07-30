@@ -2,54 +2,83 @@
 
 require_once "config/Database.php";
 
-class RoomRepository
-{
-    private $conn;
+class RoomRepository{
 
-    public function __construct()
-    {
-        $database = new Database();
-        $this->conn = $database->connect();
+    private $connection;
+
+
+    public function __construct(?PDO $connection = null){
+
+        $this->connection = $connection ?? (new Database())->connect();
     }
 
-    public function getAllRooms()
-    {
+
+    function getAllRooms(){
+
         $sql = "SELECT * FROM rooms";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
+        $statement = $this->connection->prepare($sql);
+        $statement->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getRoomById($id)
-    {
+
+    function getRoomById($id){
+
         $sql = "SELECT * FROM rooms WHERE id = :id";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bindParam(":id", $id);
-        $stmt->execute();
+        $statement = $this->connection->prepare($sql);
+        $statement->bindParam(":id", $id);
+        $statement->execute();
 
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function createRoom($data)
-    {
+
+    function getRoomByNumber($roomNumber){
+
+        $sql = "SELECT * FROM rooms WHERE room_number = :room_number";
+
+        $statement = $this->connection->prepare($sql);
+        $statement->bindParam(":room_number", $roomNumber);
+        $statement->execute();
+
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+
+    function getAvailableRooms(){
+
+        $sql = "SELECT * FROM rooms WHERE status = :status";
+
+        $statement = $this->connection->prepare($sql);
+        $statement->bindValue(":status", RoomStatus::AVAILABLE->value);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+
+    function createRoom($data){
         $sql = "INSERT INTO rooms (room_number, room_type, price, status)
                 VALUES (:room_number, :room_type, :price, :status)";
 
-        $stmt = $this->conn->prepare($sql);
+        $statement = $this->connection->prepare($sql);
 
-        $stmt->bindParam(":room_number", $data["room_number"]);
-        $stmt->bindParam(":room_type", $data["room_type"]);
-        $stmt->bindParam(":price", $data["price"]);
-        $stmt->bindParam(":status", $data["status"]);
+        $statement->bindParam(":room_number", $data["room_number"]);
+        $statement->bindParam(":room_type", $data["room_type"]);
+        $statement->bindParam(":price", $data["price"]);
+        $statement->bindParam(":status", $data["status"]);
 
-        return $stmt->execute();
+        return $statement->execute();
     }
 
-    public function updateRoom($id, $data)
-    {
+
+
+    function updateRoom($id, $data){
+
         $sql = "UPDATE rooms
                 SET room_number = :room_number,
                     room_type = :room_type,
@@ -57,34 +86,28 @@ class RoomRepository
                     status = :status
                 WHERE id = :id";
 
-        $stmt = $this->conn->prepare($sql);
+        $statement = $this->connection->prepare($sql);
 
-        $stmt->bindParam(":room_number", $data["room_number"]);
-        $stmt->bindParam(":room_type", $data["room_type"]);
-        $stmt->bindParam(":price", $data["price"]);
-        $stmt->bindParam(":status", $data["status"]);
-        $stmt->bindParam(":id", $id);
+        $statement->bindParam(":room_number", $data["room_number"]);
+        $statement->bindParam(":room_type", $data["room_type"]);
+        $statement->bindParam(":price", $data["price"]);
+        $statement->bindParam(":status", $data["status"]);
+        $statement->bindParam(":id", $id);
 
-        return $stmt->execute();
+        return $statement->execute();
     }
 
-    public function deleteRoom($id)
-    {
+
+
+    function deleteRoom($id){
+
         $sql = "DELETE FROM rooms WHERE id = :id";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bindParam(":id", $id);
+        $statement = $this->connection->prepare($sql);
+        $statement->bindParam(":id", $id);
 
-        return $stmt->execute();
+        return $statement->execute();
     }
 
-    public function getAvailableRooms()
-    {
-        $sql = "SELECT * FROM rooms WHERE status = 'Available'";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
-
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
 }
